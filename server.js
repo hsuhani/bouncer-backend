@@ -6,7 +6,7 @@ import connectDB from "./src/config/database.js";
 import { validateEnv } from "./src/config/env.js";
 import logger from "./src/utils/logger.js";
 
-const PORT = Number(process.env.PORT || 5080);
+const PORT = Number(process.env.PORT );
 let server;
 
 const startServer = async () => {
