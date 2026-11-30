@@ -33,9 +33,13 @@ export const validateEnv = () => {
         for (const origin of process.env.CLIENT_URL.split(",").map(value => value.trim())) {
             let parsed;
             try { parsed = new URL(origin); } catch { throw new Error("CLIENT_URL must contain valid origins"); }
-            if (parsed.protocol !== "https:" || parsed.origin !== origin || origin === "*") {
-                throw new Error("CLIENT_URL entries must be exact origins without paths or wildcards");
-            }
+            if (
+    !["https:", "http:"].includes(parsed.protocol) ||
+    parsed.origin !== origin ||
+    origin === "*"
+) {
+    throw new Error("CLIENT_URL entries must be exact origins without paths or wildcards");
+}
         }
     }
 };
