@@ -8,6 +8,10 @@ import {
     getRecruiterCompanyProfile,
    
 } from "../services/authService.js";
+import {
+    googleAuthentication,
+    completeGoogleRegistration
+} from "../services/googleAuthService.js";
 
 import {
     sendRegistrationOTP,
@@ -246,6 +250,62 @@ export const resetPassword = async (req, res, next) => {
             success: true,
             ...result
         });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const googleLogin = async (req, res, next) => {
+    try {
+        const result = await googleAuthentication(req.body.idToken);
+
+        // Existing linked account: issue normal ShieldForce tokens
+        if (!result.registrationRequired) {
+            res.cookie(
+                "shieldforce_refresh",
+                result.refreshToken,
+                refreshCookieOptions()
+            );
+
+            return res.status(200).json({
+                success: true,
+                registrationRequired: false,
+                message: "Google login successful",
+                data: {
+                    accessToken: result.accessToken,
+                    user: result.user
+                }
+            });
+        }
+
+        // New account: Flutter must complete registration
+        return res.status(200).json({
+            success: true,
+            registrationRequired: true,
+            message: "Google verified. Complete your registration.",
+            data: {
+                registrationToken: result.registrationToken,
+                expiresIn: result.expiresIn,
+                user: result.user
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const completeGoogleSignup = async (req, res, next) => {
+    try {
+        const result = await completeGoogleRegistration(req.body);
+
+        return res.status(201).json({
+            success: true,
+            registrationRequired: true,
+            message: result.message,
+            data: result.user
+        });
+
     } catch (error) {
         next(error);
     }

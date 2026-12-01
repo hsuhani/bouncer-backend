@@ -153,3 +153,69 @@ export const contactBouncerSchema = z.object({
         }
     )
 });
+
+// COMPLETE GOOGLE REGISTRATION
+export const completeGoogleRegistrationSchema = z.object({
+    registrationToken: z.string().min(32),
+
+    role: z.enum(["BOUNCER", "RECRUITER"]),
+
+    fullName: z.string().trim().min(2).max(80),
+
+    phone: z.string()
+        .regex(/^[6-9]\d{9}$/, "Enter a valid Indian mobile number"),
+
+    // Required for Bouncer
+    dateOfBirth: z.string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional(),
+
+    // Required for Recruiter
+    companyName: z.string().trim().min(2).max(120).optional(),
+    companyType: z.string().trim().min(2).max(80).optional(),
+    companyAddress: z.string().trim().min(5).max(300).optional(),
+
+    city: z.string().trim().optional(),
+    state: z.string().trim().optional(),
+    country: z.string().trim().optional(),
+
+    pincode: z.string()
+        .regex(/^\d{6}$/)
+        .optional(),
+
+    gstin: z.string()
+        .trim()
+        .toUpperCase()
+        .regex(
+            /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
+        )
+        .optional()
+}).superRefine((data, ctx) => {
+    if (data.role === "BOUNCER" && !data.dateOfBirth) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["dateOfBirth"],
+            message: "Date of birth is required for Bouncers"
+        });
+    }
+
+    if (data.role === "RECRUITER") {
+        for (const field of [
+            "companyName",
+            "companyType",
+            "companyAddress",
+            "gstin"
+        ]) {
+            if (!data[field]) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: [field],
+                    message: `${field} is required for Recruiters`
+                });
+            }
+        }
+    }
+});
+export const googleLoginSchema = z.object({
+    idToken: z.string().min(1, "Google ID token is required")
+});

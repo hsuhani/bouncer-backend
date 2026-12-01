@@ -26,12 +26,15 @@ const userSchema = new mongoose.Schema(
             trim: true
         },
 
-        password: {
-            type: String,
-            required: true,
-            minlength: 8,
-            select: false
-        },
+password: {
+    type: String,
+    minlength: 8,
+    maxlength: 72,
+    select: false,
+    required: function () {
+        return this.authProvider === "LOCAL";
+    }
+},
 
         dateOfBirth: {
     type: Date,
@@ -54,7 +57,19 @@ const userSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true
-        }
+        },
+        googleId: {
+    type: String,
+    sparse: true,
+    unique: true
+},
+
+
+authProvider: {
+    type: String,
+    enum: ["LOCAL", "GOOGLE", "FACEBOOK"],
+    default: "LOCAL"
+}
     },
     { timestamps: true }
 );

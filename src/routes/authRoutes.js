@@ -15,7 +15,10 @@ import {
     updateCompanyProfile,
     getCompanyProfile
 } from "../controllers/authController.js";
-
+import {
+    googleLogin,
+    completeGoogleSignup
+} from "../controllers/authController.js";
 import {
     registerSchema,
     recruiterRegisterSchema,
@@ -24,6 +27,8 @@ import {
     validateRequest,
     loginSchema,
     forgotPasswordSchema,
+    googleLoginSchema,
+completeGoogleRegistrationSchema,
     resetPasswordSchema,
     companyProfileSchema
 } from "../middleware/validateRequest.js";
@@ -138,7 +143,21 @@ router.post(
     validateRequest(verifyOTPSchema),
     verifyOTP
 );
+// GOOGLE LOGIN / REGISTRATION
+router.post(
+    "/google",
+    loginLimiter,
+    validateRequest(googleLoginSchema),
+    googleLogin
+);
 
+// COMPLETE GOOGLE REGISTRATION
+router.post(
+    "/google/complete-registration",
+    registerLimiter,
+    validateRequest(completeGoogleRegistrationSchema),
+    completeGoogleSignup
+);
 // LOGIN
 router.post(
     "/login",
