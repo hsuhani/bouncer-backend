@@ -162,7 +162,7 @@ export const createJob = async (req, res, next) => {
 
         return res.status(201).json({
             success: true,
-            message: "Job saved as draft successfully",
+            message: "Job saved  successfully",
             data: job
         });
     } catch (error) {

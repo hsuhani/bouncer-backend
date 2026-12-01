@@ -107,7 +107,7 @@ export const createRecruiterJob = async (recruiterId, data) => {
         requiredExperienceYears: data.experienceRequired ?? 0,
         description: data.description ?? "",
         responsibilities: Array.isArray(data.responsibilities) ? data.responsibilities.join("\n") : (data.responsibilities ?? ""),
-        status: "DRAFT"
+        status: "ACTIVE"
     });
     return job;
 };
